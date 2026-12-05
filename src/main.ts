@@ -1,3 +1,7 @@
+import { refreshPenKeyboardLocks, setPenKeyboardLock } from "./inline/PenKeyboardLock";
+import { StudyNotes } from "./StudyNotes";
+import { STUDY_BOARD_EXTENSION, STUDY_BOARD_VIEW, StudyBoardView } from "./study/StudyBoardView";
+import { setContinueTypingBelowContent } from "./inline/ContinueTyping";
 import { requestUrl, App, Command, MarkdownRenderChild, Modal, Notice, Platform, Plugin, PluginSettingTab, Setting, SettingDefinitionItem, type SettingGroup, type MarkdownView, TAbstractFile, TFile, View, WorkspaceLeaf, apiVersion, getIcon, normalizePath } from "obsidian";
 import {
 	clearGatedCommandAction,
@@ -164,6 +168,8 @@ import {
 import { setPrediction, setPredictionEink } from "./inline/StrokePrediction";
 import { PaperStyle, nextPaperStyle, normalizePaperStyle, paperClass } from "./inline/Paper";
 import { NotePaper, NotePaperPicker } from "./inline/NotePaper";
+import { TypedTextAlignmentManager } from "./inline/TypedTextAlignmentManager";
+import { readSettings as readTypedTextSettings } from "./inline/TypedTextPlan";
 import { setScrollExpansionEnabled } from "./inline/InkOverlay";
 import { inkToSvg } from "./ink/SvgExport";
 import { InkTool } from "./ink/Stroke";
@@ -479,6 +485,11 @@ interface HandwritingSettings {
 	scribbleHintOffered: boolean;
 	/** Ruled paper background (v0.13.16): none, lines, grid or dots. Per device. */
 	paperStyle: PaperStyle;
+	/** Xclipsen fork: opt-in layout, with no changes to note or ink storage. */
+	typedTextAlignment: boolean;
+	continueTypingBelowContent: boolean;
+	penKeyboardLock: boolean;
+	typedTextBaselineOffset: number;
 	extendCanvasWhileScrolling: boolean;
 	/**
 	 * Hide Obsidian's status bar while the ACTIVE note is a Handwriting page.
@@ -601,6 +612,10 @@ const DEFAULT_SETTINGS: HandwritingSettings = {
 	einkHintOffered: false,
 	scribbleHintOffered: false,
 	paperStyle: "none",
+	typedTextAlignment: false,
+	continueTypingBelowContent: true,
+	penKeyboardLock: true,
+	typedTextBaselineOffset: 0,
 	extendCanvasWhileScrolling: false,
 	/*
 	 * OFF, on Alan's ruling: status bar visible by default, with the toggle
@@ -837,6 +852,7 @@ const penInkCommandHost: PenCommandHost = {
 	},
 	afterFlip: (on: boolean) => {
 		endLiveStrokesEverywhere(!on);
+		refreshPenKeyboardLocks();
 		if (on || shouldRaiseStripOnPenOff(penHardwareSeen())) markPenSeen();
 		refreshPenToolsAll();
 		refreshAllStrips();
@@ -2071,6 +2087,7 @@ ${this.snipBacklink(file, `#page=${snip.pageNumber}`, `${file.basename} p.${snip
 	/** The note whose sidecar `applyStatusBarVisibility` is reading; see there. */
 	private statusBarReadFor: string | null = null;
 	notePaper: NotePaper | null = null;
+	typedText: TypedTextAlignmentManager | null = null;
 	canvasOverride: CanvasNoteOverride | null = null;
 	private headerActionRefresh: (() => void) | null = null;
 
@@ -2539,6 +2556,15 @@ ${this.snipBacklink(file, `#page=${snip.pageNumber}`, `${file.basename} p.${snip
 		this.register(onInkChanged((p) => embedInkChanged(p)));
 		this.notePaper = new NotePaper(this.app, message => { blockNotice(message); });
 		this.notePaper.start(this);
+		this.typedText = new TypedTextAlignmentManager(this, () => ({
+			enabled: this.settings.typedTextAlignment,
+			baselineOffset: this.settings.typedTextBaselineOffset,
+		}));
+		this.typedText.start();
+		this.registerView(STUDY_BOARD_VIEW, leaf => new StudyBoardView(leaf));
+		this.registerExtensions([STUDY_BOARD_EXTENSION], STUDY_BOARD_VIEW);
+		this.register(() => this.app.workspace.detachLeavesOfType(STUDY_BOARD_VIEW));
+		new StudyNotes(this.app).register(this);
 		this.registerHeaderActions();
 		// The note's own Infinite Canvas, in the three-dot menu beside "Paper
 		// background" (Alan, 09:3xZ: the paper picker is in the three-dot
@@ -5190,6 +5216,7 @@ ${this.snipBacklink(file, `#page=${snip.pageNumber}`, `${file.basename} p.${snip
 		// initializers never ran and settings may be absent.
 		void stopTraceAtUnload(this.inkTrace, this.settings?.devDiagnostics === true);
 		this.pdfPathById?.clear();
+		this.typedText?.destroy();
 		this.notePaper?.destroy();
 		this.canvasOverride?.destroy();
 		// Pending recycles are DROPPED, never run early. A sidecar left in
@@ -6186,6 +6213,10 @@ ${this.snipBacklink(file, `#page=${snip.pageNumber}`, `${file.basename} p.${snip
 			einkHintOffered: raw?.einkHintOffered === true,
 			scribbleHintOffered: raw?.scribbleHintOffered === true,
 			paperStyle: normalizePaperStyle(raw?.paperStyle),
+			typedTextAlignment: raw?.typedTextAlignment === true,
+			continueTypingBelowContent: raw?.continueTypingBelowContent !== false,
+			penKeyboardLock: raw?.penKeyboardLock !== false,
+			typedTextBaselineOffset: readTypedTextSettings({ baselineOffset: raw?.typedTextBaselineOffset }).baselineOffset,
 			extendCanvasWhileScrolling: raw?.extendCanvasWhileScrolling === true,
 			// `=== true`, NOT `!== false`: this ships OFF, so a vault that has
 			// never stored the key - every vault that ever ran 1.4.19, where the
@@ -6260,6 +6291,9 @@ ${this.snipBacklink(file, `#page=${snip.pageNumber}`, `${file.basename} p.${snip
 	 * device's settings arrive, so the two can never apply different lists.
 	 */
 	private applyRuntimeSettings(): void {
+		this.typedText?.refresh();
+		setContinueTypingBelowContent(this.settings.continueTypingBelowContent);
+		setPenKeyboardLock(this.settings.penKeyboardLock);
 		setPenToolsMode(this.settings.penTools);
 		setNoteZoomControlsMode(this.settings.noteZoomControls);
 		setToolbarCorner(this.settings.toolbarCorner);
@@ -7019,6 +7053,34 @@ export class HandwritingSettingTab extends PluginSettingTab {
 							options: { none: "None", lines: "Lines", grid: "Grid", dots: "Dots" },
 						},
 					},
+					{
+						name: "Tastatur im Stiftmodus sperren",
+						desc: "Auf Mobilgeräten bleibt die Tastatur geschlossen, bis du selbst auf Tastatur wechselst. Auch Fingertipps wechseln nicht zum Tippen. Standard: an.",
+						control: { type: "toggle", key: "penKeyboardLock" },
+					},
+					{
+						name: "Unter Handschrift und Bildern weiterschreiben",
+						desc: "Beim Tastaturknopf wechselt der Cursor unter belegte Inhalte. Fügt bei Bedarf Leerzeilen hinzu. Vorhandener Text bleibt erhalten. Standard: an.",
+						control: { type: "toggle", key: "continueTypingBelowContent" },
+					},
+					{
+						name: "Align typed text to paper",
+						desc: "Aligns ordinary text with Lines or Grid. Changes text spacing and paper position; existing handwriting stays in place. Off by default. Headings, tables, and embeds may not follow the grid.",
+						control: { type: "toggle", key: "typedTextAlignment" },
+					},
+					{
+						name: "Typed text baseline adjustment",
+						desc: "Fine-tune the paper lines for your font. 0 is automatic; positive values move the rules down. Pixels, from -12 to 12.",
+						render: setting => {
+							setting.addSlider(slider => slider.setLimits(-12, 12, 0.25).setDynamicTooltip()
+								.setValue(this.plugin.settings.typedTextBaselineOffset)
+								.onChange(value => this.setControlValue("typedTextBaselineOffset", value)));
+							setting.addButton(button => button.setButtonText("Reset").onClick(() => {
+								this.setControlValue("typedTextBaselineOffset", 0);
+								this.rerender();
+							}));
+						},
+					},
 				],
 			},
 			{
@@ -7373,6 +7435,22 @@ export class HandwritingSettingTab extends PluginSettingTab {
 		const on = value === true;
 		const str = typeof value === "string" ? value : "";
 		switch (key) {
+			case "penKeyboardLock":
+				s.penKeyboardLock = on;
+				setPenKeyboardLock(on);
+				break;
+			case "continueTypingBelowContent":
+				s.continueTypingBelowContent = on;
+				setContinueTypingBelowContent(on);
+				break;
+			case "typedTextAlignment":
+				s.typedTextAlignment = on;
+				this.plugin.typedText?.refresh();
+				break;
+			case "typedTextBaselineOffset":
+				s.typedTextBaselineOffset = readTypedTextSettings({ baselineOffset: value }).baselineOffset;
+				this.plugin.typedText?.refresh();
+				break;
 			case "extendCanvasWhileScrolling":
 				s.extendCanvasWhileScrolling = on;
 				setScrollExpansionEnabled(on);

@@ -1,12 +1,13 @@
 {
 	"id": "handwriting",
-	"name": "Handwriting",
-	"version": "1.4.22",
+	"name": "Handwriting (Xclipsen)",
+	"version": "1.4.22-xclipsen.1",
 	"minAppVersion": "1.12.3",
-	"description": "Handwrite, highlight, erase and lasso on your notes and PDFs. Your notes stay Markdown.",
-	"author": "Alan",
+	"description": "Handschrift, Text und Arbeitsblätter in Obsidian: Linienausrichtung, fester Stiftmodus und Notizen neben Bildern/PDFs.",
+	"author": "Alan; Fork: Xclipsen",
 	"fundingUrl": {
 		"Ko-fi": "https://ko-fi.com/ellimistafk"
 	},
-	"isDesktopOnly": false
+	"isDesktopOnly": false,
+	"authorUrl": "https://github.com/Xclipsen/handwriting"
 }

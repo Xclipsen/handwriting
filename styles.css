@@ -3220,3 +3220,46 @@ body.handwriting-boox .handwriting-mobile-tool.is-pressed:not(.is-disabled) {
 .view-action.handwriting-canvas-action.is-active {
 	color: var(--interactive-accent);
 }
+
+/* Xclipsen: optional alignment of typed paragraphs with ruled paper. */
+/* Keep Handwriting's paper pitch. It follows the note's font size and zoom. */
+.markdown-source-view .cm-editor.handwriting-typed-aligned .cm-content {
+  --line-height-normal: var(--handwriting-typed-line-height);
+  line-height: var(--handwriting-typed-line-height) !important;
+}
+
+.markdown-source-view .cm-editor.handwriting-typed-aligned .cm-line:not(.HyperMD-header):not(.HyperMD-codeblock):not(.HyperMD-table-row) {
+  line-height: var(--handwriting-typed-line-height) !important;
+}
+
+/* The free worksheet owns its pen/keyboard modes and its document geometry. */
+.hw-board { height: 100%; display: flex; flex-direction: column; min-height: 0; }
+.hw-board-tools { display: flex; gap: 6px; flex-wrap: wrap; padding: 10px; background: var(--background-secondary); border-bottom: 1px solid var(--background-modifier-border); }
+.hw-board-tools button { min-height: 36px; touch-action: manipulation; }
+.hw-board-tools button[aria-pressed="true"] { background: var(--interactive-accent); color: var(--text-on-accent); }
+.hw-board-tools input[type="range"] { width: 80px; }
+.hw-board-tools input[type="color"] { width: 36px; height: 32px; padding: 2px; }
+.hw-board-scroll { flex: 1; overflow: auto; min-height: 0; touch-action: none; overscroll-behavior: contain; background: var(--background-primary); }
+.hw-board-size { position: relative; }
+.hw-board-stage { position: absolute; top: 0; left: 0; transform-origin: 0 0;
+  background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 18px, var(--background-modifier-border) 18px, var(--background-modifier-border) 19px, transparent 19px, transparent 28px); }
+.hw-board-cards, .hw-board-ink { position: absolute; inset: 0; }
+.hw-board-ink { z-index: 5; touch-action: none; }
+.hw-board-card { position: absolute; outline: 1px solid var(--background-modifier-border); background: var(--background-primary); }
+.hw-board-card[data-node-type="text"] { background: transparent; }
+.hw-board-grip { position: absolute; bottom: 100%; left: 0; width: 100%; min-height: 26px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 8px; font-size: 12px; background: var(--background-secondary); color: var(--text-muted); cursor: move; touch-action: none; user-select: none; }
+.hw-board-grip button { font-size: 11px; min-height: 22px; padding: 1px 6px; }
+.hw-board-card-body { width: 100%; height: 100%; overflow: hidden; }
+.hw-board-card-body > img, .hw-board-card-body > canvas { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.hw-board-text { display: none; width: 100%; height: 100%; padding: 0 8px; margin: 0; border: 0; resize: none; box-shadow: none; background: transparent; color: var(--text-normal); font: 16px/28px Arial, sans-serif; border-radius: 0; touch-action: auto; }
+.hw-board-text, .hw-board-text-preview, .hw-board-grip { box-sizing: border-box; }
+.hw-board-text-preview { padding: 0 8px; height: 100%; overflow: auto; font: 16px/28px Arial, sans-serif; }
+.hw-board-text-row { min-height: 28px; white-space: pre-wrap; overflow-wrap: break-word; }
+.hw-board-text-row.is-heading { font-weight: 600; }
+.hw-board-text-row input[type="checkbox"] { margin: 0 6px 0 0; vertical-align: baseline; }
+.hw-board[data-mode="keyboard"] .hw-board-text { display: block; }
+.hw-board[data-mode="keyboard"] .hw-board-text-preview { display: none; }
+.hw-board-resize { position: absolute; right: -6px; bottom: -6px; width: 24px; height: 24px; border: 2px solid var(--interactive-accent); background: var(--background-primary); cursor: nwse-resize; touch-action: none; display: none; }
+.hw-board[data-mode="move"] .hw-board-resize, .hw-board[data-mode="keyboard"] .hw-board-resize { display: block; }
+.hw-board[data-mode="move"] .hw-board-card.is-selected { outline-color: var(--interactive-accent); }
+.hw-board-hint { padding: 6px 10px; font-size: 11px; color: var(--text-muted); border-top: 1px solid var(--background-modifier-border); }

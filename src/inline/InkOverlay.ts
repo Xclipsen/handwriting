@@ -326,6 +326,8 @@ import {
 	inkChangeRearmsNotice,
 } from "./EmptyPageNotice";
 import { focusClaimedPenEditor, setKeyboardFocus } from "./InlineFocus";
+import { continueTypingBelowContentEnabled, prepareTypingBelow } from "./ContinueTyping";
+import { penKeyboardLockExtension } from "./PenKeyboardLock";
 import {
 	HOVER_GHOST_MS,
 	PAN_DRAG_CLASS,
@@ -3241,7 +3243,13 @@ export class InkOverlayPlugin {
 			// than a `.focus()` here - the note's focus rules live in that
 			// module and StripPenChrome.test.ts's sweep is what keeps them
 			// there.
-			setEditorFocus: (focused) => setKeyboardFocus(this.view, focused),
+			setEditorFocus: (focused) => {
+				if (focused && continueTypingBelowContentEnabled()) {
+					this.syncCamera();
+					prepareTypingBelow(this.view, this.strokesHere(), this.scale);
+				}
+				setKeyboardFocus(this.view, focused);
+			},
 			// This router gates on the flag (`penOff` above), so the flag is
 			// the honest answer to "does the pen ink here" - the pdf host
 			// answers the same read for the same reason (MobileTools.ts's
@@ -12657,6 +12665,7 @@ export function inkOverlayExtension(): Extension {
 		inlineSelectionKeyHandlers,
 		inkOverlayPlugin,
 		inkHistorySupport(),
+		penKeyboardLockExtension(),
 	];
 }
 

@@ -1,4 +1,46 @@
-# Handwriting
+# Handwriting (Xclipsen)
+
+Persönlicher Fork von [Handwriting von Alan](https://github.com/ellimist-afk/handwriting), mit Erweiterungen für Mitschriften am iPad. Diese erste Testversion ist ein Schritt zu einem Goodnotes-ähnlichen Arbeitsablauf. Sie bietet noch keine vollständige Goodnotes-Funktionsgleichheit und wurde noch nicht auf einem echten iPad getestet.
+
+## Über BRAT installieren
+
+Obsidian mindestens **1.12.3**, BRAT mindestens **1.1.0**. In BRAT **Add beta plugin** öffnen und **`Xclipsen/handwriting`** eintragen. Version **`1.4.22-xclipsen.1`** wählen (oder Latest). Die Release-Dateien werden direkt von GitHub geladen.
+
+Der Fork behält die Plugin-ID `handwriting` und das bestehende Tintenformat. **Handwriting vorher deaktivieren**, dann den Fork über BRAT installieren und **Handwriting (Xclipsen)** aktivieren. Bestehende Einstellungen und Handschrift werden weiterverwendet. Nicht als zweite, gleichzeitig laufende Kopie installieren. Community-Updates des Originals würden den Fork wieder ersetzen; Updates für diese Version über BRAT beziehen. Falls das Original bereits über BRAT verwaltet wird, dessen Repository aus der BRAT-Liste entfernen und diesen Fork hinzufügen.
+
+## So arbeitest du damit
+
+- **Linien und Tastatur:** In den Plugin-Einstellungen unter Appearance „Paper background“ auf Lines oder Grid stellen und „Align typed text to paper“ einschalten. „Typed text baseline adjustment“ korrigiert bei Bedarf den Abstand für deine Schriftart. Die Ausrichtung ist standardmäßig aus, weil eine Änderung der Textabstände bereits vorhandene Handschrift nicht mitverschiebt. Neue gemischte Notizen am besten von Beginn an mit eingeschalteter Ausrichtung anlegen.
+- **Stift bleibt Stift:** „Tastatur im Stiftmodus sperren“ ist auf Mobilgeräten standardmäßig an. Im Notiztext öffnen weder Stift- noch Fingertipps die Tastatur. Der Tastaturknopf in der Zeichenleiste (oder der Befehl „Pen on / off“) wechselt bewusst zum Tippen. Beim Rückwechsel wird die Tastatur geschlossen. Suche, Titel und andere Obsidian-Eingabefelder behalten ihre normale Tastatur. Falls die Leiste verborgen ist, „Toolbar visibility“ auf On stellen.
+- **Unter Handschrift weitertippen:** Beim Tastaturknopf setzt der Cursor unter die belegte Fläche. Leere vorhandene Zeilen werden genutzt; falls nötig, werden neue Leerzeilen am Ende ergänzt. Bestehender Text bleibt erhalten und zusätzliche Zeilen lassen sich rückgängig machen. Ein Cursor, der bereits unter dem Inhalt steht, bleibt dort. Die Funktion lässt sich mit „Unter Handschrift und Bildern weiterschreiben“ abschalten.
+- **Bilder und Arbeitsblätter:** Ein Bild in einer normalen Markdown-Notiz einbetten (`![[Bild.png]]`) und darauf schreiben. Beim Tastaturwechsel geht es darunter weiter. Über das Dateimenü „Notizen daneben öffnen“ wird für ein Bild ein wiederverwendbares Markdown-Arbeitsblatt mit eingebettetem Original angelegt. Daneben öffnet sich eine Notiz mit „Notizen“ und einer Aufgabenliste.
+- **PDFs:** Derselbe Dateimenüpunkt öffnet das PDF in der bestehenden PDF-Zeichenansicht und die Begleitnotiz daneben. Alternativ den Befehl „Notizen neben Bild oder PDF öffnen“ verwenden; er bietet eine Dateiauswahl an. Erzeugte Notizen landen im in Obsidian eingestellten Ordner für neue Notizen, z. B. `new notes`.
+
+## Freie Arbeitsfläche: direkt schreiben und Material verschieben
+
+Im Dateimenü eines Bildes/PDFs **„Auf freier Arbeitsfläche öffnen“** auswählen. Alternativ den Befehl **„Freie Arbeitsfläche für Bild oder PDF öffnen“** verwenden. Die neue Arbeitsfläche landet ebenfalls im Ordner für neue Notizen und wird beim nächsten Öffnen wiederverwendet.
+
+- **Stift / Marker:** direkt auf Bildern, PDF-Seiten und daneben schreiben. Finger schieben die Ansicht; zwei Finger zoomen. Während eines Stiftstrichs verschieben Handballenkontakte die Fläche nicht.
+- **Verschieben:** Karten am oberen Griff bewegen; der Griff rechts unten ändert die Größe. Bild- und PDF-Proportionen bleiben erhalten. Stiftstriche, die auf einer Karte beginnen, sind an sie gebunden und bewegen bzw. skalieren sich mit ihr.
+- **Tastatur:** bewusst zum Tippen wechseln. Nur in diesem Modus sind Textfelder aktiv. **Text +** legt ein neues Feld unter den Inhalten derselben Spalte an. Textfelder speichern Text bzw. Markdown. Überschriften und Aufgabenlisten werden angezeigt, ohne Leerzeilen zusammenzufassen. Aufgaben lassen sich in der Vorschau im Verschiebemodus abhaken.
+- **Material +:** weitere Bilder/PDFs aus dem Vault hinzufügen. **PDF-Seite +** legt eine ausgewählte Seite als weitere Karte ab. Jede Seite wird einzeln gerendert; Original-PDFs bleiben unverändert.
+- **Karte entfernen**, **Rückgängig**, **Wiederholen:** Karten und Striche auf der Arbeitsfläche bearbeiten. Entfernen einer Karte löscht keine Originaldatei.
+
+Die Arbeitsfläche ist eine eigene **`.hwb`-Datei**, kein Obsidian Canvas. Sie speichert Karten, Text und Stiftstriche gemeinsam als JSON und wird über Obsidian automatisch gespeichert. Bilder und PDFs werden darin nur referenziert. Die bisherigen Markdown- und PDF-Anmerkungen des ursprünglichen Plugins bleiben in dessen bestehendem Tintenformat. Stiftstriche auf einer Arbeitsfläche sind nicht automatisch Anmerkungen im Original-PDF.
+
+## Grenzen dieser Testversion
+
+Normale Textzeilen folgen den Regeln; Überschriften, Tabellen, Codeblöcke und eingebettete Inhalte können eigene Abstände haben. Handschrift liegt weiterhin über Markdown und wird bei späterem Umformatieren des Textes nicht automatisch mit verschoben. Für normale Markdown-Notizen ist „Notizen daneben“ eine geteilte Obsidian-Ansicht; die freie Arbeitsfläche bietet zusätzlich verschiebbare Textfelder. OCR, ein Export der gesamten Arbeitsfläche als PDF und durchgehende paginierte Notizbücher sind noch nicht enthalten. Materialreferenzen in `.hwb` werden bei externen Dateiumbenennungen derzeit nicht automatisch angepasst. Im Lesemodus werden ergänzte Leerzeilen durch Markdown zusammengefasst; zum gemischten Arbeiten die Bearbeitungsansicht/Live Preview verwenden.
+
+## Entwicklung und Prüfung des Forks
+
+`npm ci`, `npm test`, `npm run build`. Für die manuelle Browserprüfung mit echtem CodeMirror: `node scripts/study-preview.mjs`, dann Port 4318 öffnen (`/` für Markdown, `/board` für die freie Fläche). Der Browseraufbau simuliert die mobile Plattform; er ersetzt keine Prüfung der Apple-Pencil-Eingabe oder iPad-Bildschirmtastatur. Einige bestehende Tests und die ursprünglichen Render-Tests benötigen separat installierte Playwright-Browser.
+
+Die ursprüngliche Lizenz, Autorenangaben und Markenhinweise bleiben erhalten. Dies ist ein eigenständig betreuter Fork und keine vom ursprünglichen Autor betreute Veröffentlichung. Für diesen Fork wurde die Erlaubnis des Autors vom Auftraggeber bestätigt; daraus folgt keine allgemeine Erlaubnis zur Weitergabe weiterer veränderter Versionen.
+
+---
+
+## Ursprüngliche Dokumentation
 
 Handwrite, highlight, erase and lasso directly on your notes and PDFs. Your notes stay Markdown.
 

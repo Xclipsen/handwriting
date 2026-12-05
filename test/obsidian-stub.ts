@@ -13,7 +13,8 @@
 
 export class Component {}
 export function requestUrl(): never { throw new Error("network requests are unavailable in tests"); }
-export class Plugin {}
+export async function loadPdfJs(): Promise<never> { throw new Error("PDF.js is supplied by Obsidian at runtime"); }
+export class Plugin { registerExtensions(): void {} }
 export class PluginSettingTab {}
 export class Modal {}
 export class Setting {}
